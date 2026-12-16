@@ -1,0 +1,32 @@
+# >>> agent-config gitignore standard v1 (templates/gitignore; edit the template, not this block)
+# Temp, test and cache output (AGENTS.md: scratch goes in .tmp/; local copies of data that lives elsewhere)
+.tmp/
+.tmp-*
+_cache/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Python and notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.ipynb.bak*
+.venv/
+venv/
+*.egg-info/
+# Secrets: never committed (keep a .env.example instead)
+.env
+.env.*
+!.env.example
+# Agents: per-machine settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
+# OS and Office clutter (Windows cmd redirects from WSL create nul/NUL)
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+nul
+NUL
+# <<< agent-config gitignore standard v1

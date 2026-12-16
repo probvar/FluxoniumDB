@@ -1,0 +1,32 @@
+# Copy to <repo>/.github/workflows/author-review.yml. The job name is the required status check
+# "author-review" in templates/github-ruleset-main.json. Policy: agent-config docs/sharing-policy.md §3, §5.
+name: author-review
+on:
+  pull_request:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  author-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: AUTHOR_REVIEW.md gains a dated entry with a level
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          added=$(git diff "$BASE"...HEAD -- AUTHOR_REVIEW.md | grep -E '^\+' | grep -vE '^\+\+\+' || true)
+          if ! printf '%s\n' "$added" | grep -qE '^\+## [0-9]{4}-[0-9]{2}-[0-9]{2}'; then
+            echo "::error file=AUTHOR_REVIEW.md::Add an entry '## YYYY-MM-DD: <title>' for this PR (template in agent-config/templates/AUTHOR_REVIEW.md)"
+            exit 1
+          fi
+          if ! printf '%s\n' "$added" | grep -qE '^\+- \*\*Level:\*\* ([0-3]([^0-9]|$)|uncertain)'; then
+            echo "::error file=AUTHOR_REVIEW.md::The new entry needs '- **Level:** 0', 1, 2, 3 or uncertain"
+            exit 1
+          fi
+          echo "AUTHOR_REVIEW entry found."
+      - name: DATA.md exists
+        run: |
+          test -f DATA.md || { echo "::error::Add DATA.md (where this project's data lives; template in agent-config/templates/DATA.md)"; exit 1; }
